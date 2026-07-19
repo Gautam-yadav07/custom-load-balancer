@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { getNextServerService } from "./load-balancer.service.js";
+import { getNextServerService, getServerByStrategyService } from "./load-balancer.service.js";
 import {proxy} from '../config/proxy.config.js'
 
 
@@ -40,7 +40,7 @@ export const proxyService = async (req: Request, res: Response) => {
   let attempts = 0;
 
   while (attempts < MAX_RETRIES) {
-    const server = await getNextServerService(); 
+    const server = await getServerByStrategyService("round-robin"); 
 
     if(!server){
       throw new Error("No Healthy server")

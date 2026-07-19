@@ -1,6 +1,9 @@
 import { servers } from "../config/server.config.js";
 import type { Server } from "../types/server.type.js";
 
+
+export type LoadBalancingStrategy = "round-robin" | "least-connections";
+
 let currentServer = 0;
 export const getNextServerService = async()=>{
   
@@ -47,4 +50,41 @@ export const removeServerService = (url: string) => {
 
 export const listServersService = () => {
   return servers;
+};
+
+
+
+
+export const getLeastConnectionServerService = async () => {
+  const healthyServers = servers.filter((server) => server.isHealthy);
+
+  if (healthyServers.length === 0) {
+    throw new Error("Server is not running");
+  }
+
+  let selected = healthyServers[0]
+
+  if(!selected){
+    throw new Error("No healthy server")
+  }
+
+  for (const server of healthyServers) {
+    if (server.activeConnections < selected.activeConnections) {
+      selected = server;
+    }
+  }
+
+  return selected;
+};
+
+
+
+
+export const getServerByStrategyService = async (
+  strategy: LoadBalancingStrategy
+) => {
+  if (strategy === "least-connections") {
+    return getLeastConnectionServerService();
+  }
+  return getNextServerService();
 };
